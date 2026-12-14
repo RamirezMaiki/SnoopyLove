@@ -1,0 +1,7 @@
+@media (max-width: 720px) {
+  .hero-card { flex-direction: column; text-align: center; }
+  .timer-grid { grid-template-columns: repeat(3, 1fr); }
+  .envelopes-grid, .album-grid { grid-template-columns: 1fr; }
+  .step-action, .step-action-left { text-align: center; }
+  .step-action-split { justify-content: center; }
+}

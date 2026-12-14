@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snoopy Love</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <script src="js/config.js" defer></script>
+  <script src="js/timer.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <div class="pop-layer" id="pop-layer" aria-hidden="true"></div>
+  <div class="fill-layer" id="fill-layer" aria-hidden="true"></div>
+
+  <!-- Bienvenida -->
+  <section id="welcome-screen" class="welcome-screen" aria-label="Bienvenida">
+    <div class="welcome-card">
+      <div class="character-stage tap-mascot" data-art-key="welcome" title="¡Tócame!"></div>
+      <h1 id="welcome-title" class="display-title">Para ti, Amor</h1>
+      <p id="welcome-subtitle" class="lead-text"></p>
+      <button type="button" id="open-gift-btn" class="btn-primary">Empezar el recorrido</button>
+    </div>
+  </section>
+
+  <!-- Barra de progreso por pasos -->
+  <header class="top-nav">
+    <button type="button" class="brand-home-btn" id="brand-reset-btn">
+      <span class="brand-mark">♥</span>
+      <span id="brand-name">Snoopy Love</span>
+    </button>
+    <div class="progress-wrap" aria-label="Progreso del recorrido">
+      <span id="step-indicator" class="step-pill">Paso 1 de 5</span>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+    <button type="button" id="music-toggle-btn" class="pill-btn" aria-pressed="false">♪ Música</button>
+  </header>
+
+  <!-- Píldoras desbloqueables -->
+  <nav id="step-dots" class="step-dots" aria-label="Etapas desbloqueadas">
+    <button type="button" data-step="0" class="dot-btn is-unlocked is-current">1. Tiempo</button>
+    <button type="button" data-step="1" class="dot-btn" disabled>🔒 2. Cartitas</button>
+    <button type="button" data-step="2" class="dot-btn" disabled>🔒 3. Álbum</button>
+    <button type="button" data-step="3" class="dot-btn" disabled>🔒 4. Cielo</button>
+    <button type="button" data-step="4" class="dot-btn" disabled>🔒 5. Sorpresa</button>
+  </nav>
+
+  <main class="app-main">
+    <!-- PASO 1: Tiempo -->
+    <section id="step-0" class="page-section is-active">
+      <div class="hero-card">
+        <div class="character-stage tap-mascot" data-art-key="home" title="Toca a Snoopy"></div>
+        <div>
+          <span id="months-badge" class="pill-tag"></span>
+          <h2 class="section-title">Desde el 16 de agosto de 2024</h2>
+          <p id="home-note" class="lead-text"></p>
+          <p id="mascot-whisper" class="whisper-chip">Tip: toca a Snoopy para sacarle una reacción.</p>
+        </div>
+      </div>
+
+      <div class="timer-grid">
+        <div class="time-unit"><span id="el-years">0</span><small>Años</small></div>
+        <div class="time-unit"><span id="el-months">0</span><small>Meses</small></div>
+        <div class="time-unit"><span id="el-days">0</span><small>Días</small></div>
+        <div class="time-unit"><span id="el-hours">00</span><small>Horas</small></div>
+        <div class="time-unit"><span id="el-minutes">00</span><small>Minutos</small></div>
+        <div class="time-unit"><span id="el-seconds">00</span><small>Segundos</small></div>
+      </div>
+
+      <div class="countdown-strip">
+        <span>Próximo día 16</span>
+        <strong id="countdown-inline">00d 00h 00m 00s</strong>
+      </div>
+
+      <div class="step-action">
+        <button type="button" class="btn-primary unlock-btn" data-unlock="1">Desbloquear las cartitas →</button>
+      </div>
+    </section>
+
+    <!-- PASO 2: Cartitas -->
+    <section id="step-1" class="page-section">
+      <h2 class="section-title">Cartitas para ti</h2>
+      <p class="lead-text">Abre al menos una cartita para revelar el siguiente paso.</p>
+      <div id="envelopes-grid" class="envelopes-grid"></div>
+      <article id="letter-reader" class="card hidden pop-in" aria-live="polite">
+        <h3 id="letter-title" class="letter-title"></h3>
+        <p id="letter-body" class="lead-text letter-body-text"></p>
+        <button type="button" id="close-letter-btn" class="btn-secondary">Guardar en el sobre</button>
+      </article>
+      <div class="step-action step-action-split">
+        <button type="button" class="btn-secondary prev-btn" data-prev="0">← Anterior</button>
+        <button type="button" id="unlock-album-btn" class="btn-primary unlock-btn hidden" data-unlock="2">Pasar al álbum →</button>
+      </div>
+    </section>
+
+    <!-- PASO 3: Álbum -->
+    <section id="step-2" class="page-section">
+      <h2 class="section-title">Nuestro álbum</h2>
+      <p class="lead-text">Toca cualquier foto para verla de cerca y abrir la noche estrellada.</p>
+      <div id="album-grid" class="album-grid"></div>
+      <div id="photo-modal" class="photo-modal hidden" role="dialog" aria-modal="true">
+        <div class="photo-modal-card pop-in">
+          <button type="button" id="close-modal-btn" class="close-modal-btn" aria-label="Cerrar">✕</button>
+          <img id="modal-photo-img" src="" alt="" />
+          <p id="modal-photo-date" class="photo-date"></p>
+          <h3 id="modal-photo-title"></h3>
+        </div>
+      </div>
+      <div class="step-action step-action-split">
+        <button type="button" class="btn-secondary prev-btn" data-prev="1">← Anterior</button>
+        <button type="button" id="unlock-sky-btn" class="btn-primary unlock-btn hidden" data-unlock="3">Encender nuestro cielo →</button>
+      </div>
+    </section>
+
+    <!-- PASO 4: Nuestro cielo -->
+    <section id="step-3" class="page-section night-sky-section" id="sky-section">
+      <div class="sky-canvas" id="sky-canvas">
+        <img id="sky-bg-img" class="sky-bg-img hidden" src="" alt="Nuestro cielo" />
+        <div class="sky-scrim" id="sky-scrim"></div>
+        <div class="moon" id="sky-moon" aria-hidden="true"></div>
+        <button type="button" id="special-star-btn" class="special-star">★ 16 · Ago · 2024</button>
+      </div>
+      <p id="star-hint" class="star-message">Toca la estrella del 16 de agosto para abrir el final.</p>
+      <p id="star-message" class="star-message hidden pop-in" aria-live="polite"></p>
+      <div class="step-action step-action-split">
+        <button type="button" class="btn-secondary prev-btn" data-prev="2">← Anterior</button>
+        <button type="button" id="unlock-surprise-btn" class="btn-primary unlock-btn hidden" data-unlock="4">Ir a la sorpresa final →</button>
+      </div>
+    </section>
+
+    <!-- PASO 5: Sorpresa -->
+    <section id="step-4" class="page-section center-box">
+      <div class="card">
+        <div class="character-stage tap-mascot" data-art-key="surprise" title="¡Tócame!"></div>
+        <button type="button" id="open-surprise-btn" class="btn-primary">Abrir la sorpresa</button>
+        <div id="surprise-reveal" class="hidden pop-in">
+          <p id="surprise-text" class="soft-quote"></p>
+          <div class="heart-meter-wrap" aria-label="Nivel de corazones">
+            <div class="heart-meter-track">
+              <div id="heart-meter-fill" class="heart-meter-fill"></div>
+            </div>
+            <small id="heart-meter-label" class="heart-meter-label">Llena la pantalla de corazones (0 / 8)</small>
+          </div>
+          <button type="button" id="more-confetti-btn" class="btn-secondary">Lanzar más corazones ♥</button>
+          <div id="surprise-boom-box" class="surprise-boom-box hidden pop-in">
+            <img id="surprise-boom-img" class="surprise-boom-img hidden" src="" alt="Sorpresa especial" />
+            <div id="surprise-boom-placeholder" class="photo-placeholder">
+              Coloca tu imagen en assets/surprise/boom.jpg
+            </div>
+            <p id="surprise-boom-caption" class="boom-caption"></p>
+          </div>
+        </div>
+      </div>
+      <div class="step-action step-action-left">
+        <button type="button" class="btn-secondary prev-btn" data-prev="3">← Anterior</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
