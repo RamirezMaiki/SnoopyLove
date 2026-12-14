@@ -1,6 +1,14 @@
 (function () {
   const pad = (n) => String(n).padStart(2, "0");
-  const STEP_LABELS = ["1. Tiempo", "2. Cartitas", "3. Álbum", "4. Cielo", "5. Sorpresa"];
+  const STEP_LABELS = [
+    "1. Tiempo",
+    "2. Cartitas",
+    "3. Álbum",
+    "4. Cielo",
+    "5. Juego",
+    "6. TikToks",
+    "7. Sorpresa"
+  ];
 
   function burstAt(x, y, count = 10) {
     const layer = document.getElementById("pop-layer");
@@ -127,8 +135,13 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const cfg = window.SNOOPY_CONFIG;
+    const totalSteps = STEP_LABELS.length;
     let maxUnlocked = 0;
     let currentStep = 0;
+    let gameCtrl = null;
+    let tiktokCtrl = null;
+    let bgAudio = null;
+    let resumeMusicAfterTikTok = false;
 
     document.getElementById("brand-name").textContent = cfg.brandName;
     document.getElementById("welcome-title").textContent = cfg.welcome.title;
@@ -138,8 +151,8 @@
     renderArtwork(cfg);
 
     function updateProgressUI() {
-      document.getElementById("step-indicator").textContent = `Paso ${currentStep + 1} de 5`;
-      document.getElementById("progress-fill").style.width = `${((maxUnlocked + 1) / 5) * 100}%`;
+      document.getElementById("step-indicator").textContent = `Paso ${currentStep + 1} de ${totalSteps}`;
+      document.getElementById("progress-fill").style.width = `${((maxUnlocked + 1) / totalSteps) * 100}%`;
 
       document.querySelectorAll("#step-dots .dot-btn").forEach((btn, idx) => {
         const unlocked = idx <= maxUnlocked;
@@ -150,13 +163,74 @@
       });
     }
 
+    const musicBtn = document.getElementById("music-toggle-btn");
+    function setMusicButtonState(playing) {
+      musicBtn.textContent = playing ? "❚❚ Música" : "♪ Música";
+      musicBtn.setAttribute("aria-pressed", String(playing));
+    }
+    function startBgMusic() {
+      if (!bgAudio || !cfg.music.src) return;
+      bgAudio.play().then(() => {
+        setMusicButtonState(true);
+      }).catch(() => {
+        setMusicButtonState(false);
+      });
+    }
+    if (cfg.music.src) {
+      bgAudio = new Audio(cfg.music.src);
+      bgAudio.loop = true;
+      bgAudio.volume = cfg.music.volume;
+      setMusicButtonState(false);
+      musicBtn.addEventListener("click", () => {
+        if (bgAudio.paused) {
+          startBgMusic();
+        } else {
+          bgAudio.pause();
+          setMusicButtonState(false);
+        }
+      });
+      startBgMusic();
+      const onFirstGesture = () => {
+        if (bgAudio && bgAudio.paused && currentStep !== 5) {
+          startBgMusic();
+        }
+      };
+      document.addEventListener("pointerdown", onFirstGesture, { once: true });
+      document.addEventListener("keydown", onFirstGesture, { once: true });
+    } else {
+      musicBtn.classList.add("hidden");
+    }
+
     function goToStep(step) {
       if (step < 0 || step > maxUnlocked) return;
+      const prevStep = currentStep;
+      if (prevStep === 4 && step !== 4 && gameCtrl) gameCtrl.pause();
+      if (prevStep === 5 && step !== 5) {
+        if (tiktokCtrl) tiktokCtrl.deactivate();
+        if (resumeMusicAfterTikTok && bgAudio) {
+          bgAudio.play().catch(() => {});
+          musicBtn.textContent = "❚❚ Música";
+          musicBtn.setAttribute("aria-pressed", "true");
+          resumeMusicAfterTikTok = false;
+        }
+      }
+
       currentStep = step;
       document.querySelectorAll(".page-section").forEach((sec, idx) => {
         sec.classList.toggle("is-active", idx === step);
       });
       updateProgressUI();
+
+      if (step === 5) {
+        if (bgAudio && !bgAudio.paused) {
+          resumeMusicAfterTikTok = true;
+          bgAudio.pause();
+          musicBtn.textContent = "♪ Música";
+          musicBtn.setAttribute("aria-pressed", "false");
+        }
+        if (tiktokCtrl) tiktokCtrl.activate();
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -180,68 +254,12 @@
       btn.addEventListener("click", () => goToStep(Number(btn.dataset.prev)));
     });
 
-    // Música continua en bucle
-    const musicBtn = document.getElementById("music-toggle-btn");
-    let audio = null;
-    let shouldKeepPlaying = false;
-
-    function syncMusicBtn(isPlaying) {
-      if (!musicBtn) return;
-      musicBtn.textContent = isPlaying ? "❚❚ Música" : "♪ Música";
-      musicBtn.setAttribute("aria-pressed", String(isPlaying));
-    }
-
-    function playMusic() {
-      if (!audio) return;
-      shouldKeepPlaying = true;
-      audio.play().then(() => {
-        syncMusicBtn(true);
-      }).catch(() => {
-        syncMusicBtn(false);
-      });
-    }
-
-    if (cfg.music && cfg.music.src) {
-      audio = new Audio(cfg.music.src);
-      audio.loop = true;
-      audio.preload = "auto";
-      audio.volume = cfg.music.volume ?? 0.45;
-
-      audio.addEventListener("play", () => syncMusicBtn(true));
-
-      audio.addEventListener("pause", () => {
-        if (shouldKeepPlaying && !audio.ended && document.visibilityState === "visible") {
-          audio.play().catch(() => syncMusicBtn(false));
-        } else {
-          syncMusicBtn(false);
-        }
-      });
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && shouldKeepPlaying && audio.paused) {
-          playMusic();
-        }
-      });
-
-      musicBtn.addEventListener("click", () => {
-        if (audio.paused) {
-          playMusic();
-        } else {
-          shouldKeepPlaying = false;
-          audio.pause();
-          syncMusicBtn(false);
-        }
-      });
-    } else if (musicBtn) {
-      musicBtn.classList.add("hidden");
-    }
-
-    // Bienvenida: arranca la música al empezar el recorrido
+    // Bienvenida: arranca la música dentro del clic del usuario (política de autoplay)
     document.getElementById("open-gift-btn").addEventListener("click", (e) => {
       burstAt(e.clientX, e.clientY, 14);
       document.getElementById("welcome-screen").classList.add("is-dismissed");
       updateProgressUI();
-      playMusic();
+      startBgMusic();
     });
 
     // Reloj desde el 16 de agosto de 2024
@@ -291,7 +309,7 @@
       reader.classList.add("hidden");
     });
 
-    // Paso 3: Álbum (con respaldo si aún no se ha copiado la imagen)
+    // Paso 3: Álbum
     const albumGrid = document.getElementById("album-grid");
     const modal = document.getElementById("photo-modal");
     const unlockSkyBtn = document.getElementById("unlock-sky-btn");
@@ -339,7 +357,7 @@
     document.getElementById("close-modal-btn").addEventListener("click", () => modal.classList.add("hidden"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
 
-    // Paso 4: Cielo real opcional + estrella del 16 de agosto
+    // Paso 4: Cielo -> estrella libera el juego de Snoopy
     const skyCanvas = document.getElementById("sky-canvas");
     const skyBgImg = document.getElementById("sky-bg-img");
     if (cfg.sky && cfg.sky.imageSrc) {
@@ -366,12 +384,33 @@
       const msg = document.getElementById("star-message");
       msg.textContent = cfg.starMessage;
       msg.classList.remove("hidden");
-      document.getElementById("unlock-surprise-btn").classList.remove("hidden");
+      document.getElementById("unlock-game-btn").classList.remove("hidden");
     });
 
-    // Paso 5: Sorpresa + llenado progresivo de corazones -> explosión + imagen
-    const boomCfg = cfg.surpriseBoom || { clicksToExplode: 8, imageSrc: "", caption: "" };
-    const targetClicks = Math.max(2, Number(boomCfg.clicksToExplode) || 8);
+    // Paso 5: Juego de Snoopy -> ganar libera el paso 6 (TikToks)
+    if (window.SnoopyMiniGame) {
+      gameCtrl = window.SnoopyMiniGame.initSnoopyGame({
+        ...(cfg.game || {}),
+        onWin() {
+          spawnHearts(26);
+          if (maxUnlocked < 5) maxUnlocked = 5;
+          document.getElementById("unlock-tiktok-btn").classList.remove("hidden");
+          updateProgressUI();
+        }
+      });
+    }
+
+    // Paso 6: Feed estilo TikTok
+    if (window.SnoopyTikTok) {
+      tiktokCtrl = window.SnoopyTikTok.initTikTokFeed({
+        ...(cfg.tiktokFeed || {}),
+        onBurst: burstAt
+      });
+    }
+
+    // Paso 7: Sorpresa + llenado progresivo de corazones -> explosión + imagen
+    const boomCfg = cfg.surpriseBoom || { clicksToExplode: 12, imageSrc: "", caption: "" };
+    const targetClicks = Math.max(2, Number(boomCfg.clicksToExplode) || 12);
     let heartClicks = 0;
 
     const meterFill = document.getElementById("heart-meter-fill");

@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="css/responsive.css" />
   <script src="js/config.js" defer></script>
   <script src="js/timer.js" defer></script>
+  <script src="js/game.js" defer></script>
+  <script src="js/tiktok.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -35,7 +37,7 @@
       <span id="brand-name">Snoopy Love</span>
     </button>
     <div class="progress-wrap" aria-label="Progreso del recorrido">
-      <span id="step-indicator" class="step-pill">Paso 1 de 5</span>
+      <span id="step-indicator" class="step-pill">Paso 1 de 7</span>
       <div class="progress-track">
         <div id="progress-fill" class="progress-fill"></div>
       </div>
@@ -49,7 +51,9 @@
     <button type="button" data-step="1" class="dot-btn" disabled>🔒 2. Cartitas</button>
     <button type="button" data-step="2" class="dot-btn" disabled>🔒 3. Álbum</button>
     <button type="button" data-step="3" class="dot-btn" disabled>🔒 4. Cielo</button>
-    <button type="button" data-step="4" class="dot-btn" disabled>🔒 5. Sorpresa</button>
+    <button type="button" data-step="4" class="dot-btn" disabled>🔒 5. Juego</button>
+    <button type="button" data-step="5" class="dot-btn" disabled>🔒 6. TikToks</button>
+    <button type="button" data-step="6" class="dot-btn" disabled>🔒 7. Sorpresa</button>
   </nav>
 
   <main class="app-main">
@@ -120,23 +124,81 @@
     </section>
 
     <!-- PASO 4: Nuestro cielo -->
-    <section id="step-3" class="page-section night-sky-section" id="sky-section">
+    <section id="step-3" class="page-section night-sky-section">
       <div class="sky-canvas" id="sky-canvas">
         <img id="sky-bg-img" class="sky-bg-img hidden" src="" alt="Nuestro cielo" />
         <div class="sky-scrim" id="sky-scrim"></div>
         <div class="moon" id="sky-moon" aria-hidden="true"></div>
         <button type="button" id="special-star-btn" class="special-star">★ 16 · Ago · 2024</button>
       </div>
-      <p id="star-hint" class="star-message">Toca la estrella del 16 de agosto para abrir el final.</p>
+      <p id="star-hint" class="star-message">Toca la estrella del 16 de agosto para jugar con Snoopy.</p>
       <p id="star-message" class="star-message hidden pop-in" aria-live="polite"></p>
       <div class="step-action step-action-split">
         <button type="button" class="btn-secondary prev-btn" data-prev="2">← Anterior</button>
-        <button type="button" id="unlock-surprise-btn" class="btn-primary unlock-btn hidden" data-unlock="4">Ir a la sorpresa final →</button>
+        <button type="button" id="unlock-game-btn" class="btn-primary unlock-btn hidden" data-unlock="4">Jugar con Snoopy →</button>
       </div>
     </section>
 
-    <!-- PASO 5: Sorpresa -->
-    <section id="step-4" class="page-section center-box">
+    <!-- PASO 5: Juego de Snoopy -->
+    <section id="step-4" class="page-section">
+      <div class="card game-card">
+        <div class="game-head">
+          <div>
+            <h2 class="section-title">Snoopy atrapa corazones</h2>
+            <p id="game-subtitle" class="lead-text">Ayuda a Snoopy a atrapar corazones y esquivar nubes grises.</p>
+          </div>
+          <div class="game-hud">
+            <span id="game-score-pill" class="pill-tag">♥ 0 / 10</span>
+            <span id="game-lives-pill" class="pill-tag lives-pill">🐾 3</span>
+          </div>
+        </div>
+
+        <div class="game-stage-wrap">
+          <canvas id="snoopy-game-canvas" width="760" height="320" aria-label="Juego de Snoopy"></canvas>
+          <div id="game-overlay" class="game-overlay">
+            <p id="game-overlay-text" class="game-overlay-text">Usa Espacio / ↑ o toca la pantalla para saltar (doble salto activo).</p>
+            <button type="button" id="game-start-btn" class="btn-primary">Jugar ahora</button>
+          </div>
+        </div>
+
+        <div class="game-controls-bar">
+          <small class="game-tip">Controles: clic / toque o Espacio / Flecha arriba (permite doble salto).</small>
+          <button type="button" id="game-jump-btn" class="btn-secondary">Saltar ↑</button>
+        </div>
+      </div>
+
+      <div class="step-action step-action-split">
+        <button type="button" class="btn-secondary prev-btn" data-prev="3">← Anterior</button>
+        <button type="button" id="unlock-tiktok-btn" class="btn-primary unlock-btn hidden" data-unlock="5">Ver nuestros TikToks →</button>
+      </div>
+    </section>
+
+    <!-- PASO 6: Feed estilo TikTok -->
+    <section id="step-5" class="page-section">
+      <div class="tiktok-header">
+        <div>
+          <h2 class="section-title">Para ti · TikToks</h2>
+          <p class="lead-text">Desliza hacia arriba o abajo (o usa las flechas) para cambiar de video.</p>
+        </div>
+        <span id="tiktok-counter" class="pill-tag">1 / 1</span>
+      </div>
+
+      <div class="tiktok-layout">
+        <div id="tiktok-feed" class="tiktok-feed" aria-label="Feed de videos estilo TikTok"></div>
+        <div class="tiktok-nav-rail">
+          <button type="button" id="tiktok-prev-btn" class="tiktok-nav-btn" aria-label="Video anterior">▲</button>
+          <button type="button" id="tiktok-next-btn" class="tiktok-nav-btn" aria-label="Siguiente video">▼</button>
+        </div>
+      </div>
+
+      <div class="step-action step-action-split">
+        <button type="button" class="btn-secondary prev-btn" data-prev="4">← Anterior</button>
+        <button type="button" id="unlock-surprise-btn" class="btn-primary unlock-btn" data-unlock="6">Ir a la sorpresa final →</button>
+      </div>
+    </section>
+
+    <!-- PASO 7: Sorpresa -->
+    <section id="step-6" class="page-section center-box">
       <div class="card">
         <div class="character-stage tap-mascot" data-art-key="surprise" title="¡Tócame!"></div>
         <button type="button" id="open-surprise-btn" class="btn-primary">Abrir la sorpresa</button>
@@ -146,20 +208,20 @@
             <div class="heart-meter-track">
               <div id="heart-meter-fill" class="heart-meter-fill"></div>
             </div>
-            <small id="heart-meter-label" class="heart-meter-label">Llena la pantalla de corazones (0 / 8)</small>
+            <small id="heart-meter-label" class="heart-meter-label">Llena la pantalla de corazones (0 / 12)</small>
           </div>
           <button type="button" id="more-confetti-btn" class="btn-secondary">Lanzar más corazones ♥</button>
           <div id="surprise-boom-box" class="surprise-boom-box hidden pop-in">
             <img id="surprise-boom-img" class="surprise-boom-img hidden" src="" alt="Sorpresa especial" />
             <div id="surprise-boom-placeholder" class="photo-placeholder">
-              Coloca tu imagen en assets/surprise/boom.jpg
+              Coloca tu imagen en assets/surprise/boom.png
             </div>
             <p id="surprise-boom-caption" class="boom-caption"></p>
           </div>
         </div>
       </div>
       <div class="step-action step-action-left">
-        <button type="button" class="btn-secondary prev-btn" data-prev="3">← Anterior</button>
+        <button type="button" class="btn-secondary prev-btn" data-prev="5">← Anterior</button>
       </div>
     </section>
   </main>
