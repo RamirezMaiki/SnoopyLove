@@ -5,7 +5,7 @@ window.SNOOPY_CONFIG = {
   startDate: "2024-08-16",
 
   music: {
-    src: "",
+    src: "assets/music/song.mp3",
     volume: 0.45
   },
 
@@ -24,7 +24,7 @@ window.SNOOPY_CONFIG = {
 
   // 3) Explosión de corazones en el paso 5 (Sorpresa)
   surpriseBoom: {
-    clicksToExplode: 10,
+    clicksToExplode: 12,
     imageSrc: "assets/surprise/boom.png",
     caption: "¡Boom! Así de lleno me tienes el corazón, nene."
   },

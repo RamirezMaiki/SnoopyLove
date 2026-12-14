@@ -180,33 +180,69 @@
       btn.addEventListener("click", () => goToStep(Number(btn.dataset.prev)));
     });
 
-    // Bienvenida
+    // Música continua en bucle
+    const musicBtn = document.getElementById("music-toggle-btn");
+    let audio = null;
+    let shouldKeepPlaying = false;
+
+    function syncMusicBtn(isPlaying) {
+      if (!musicBtn) return;
+      musicBtn.textContent = isPlaying ? "❚❚ Música" : "♪ Música";
+      musicBtn.setAttribute("aria-pressed", String(isPlaying));
+    }
+
+    function playMusic() {
+      if (!audio) return;
+      shouldKeepPlaying = true;
+      audio.play().then(() => {
+        syncMusicBtn(true);
+      }).catch(() => {
+        syncMusicBtn(false);
+      });
+    }
+
+    if (cfg.music && cfg.music.src) {
+      audio = new Audio(cfg.music.src);
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.volume = cfg.music.volume ?? 0.45;
+
+      audio.addEventListener("play", () => syncMusicBtn(true));
+
+      audio.addEventListener("pause", () => {
+        if (shouldKeepPlaying && !audio.ended && document.visibilityState === "visible") {
+          audio.play().catch(() => syncMusicBtn(false));
+        } else {
+          syncMusicBtn(false);
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && shouldKeepPlaying && audio.paused) {
+          playMusic();
+        }
+      });
+
+      musicBtn.addEventListener("click", () => {
+        if (audio.paused) {
+          playMusic();
+        } else {
+          shouldKeepPlaying = false;
+          audio.pause();
+          syncMusicBtn(false);
+        }
+      });
+    } else if (musicBtn) {
+      musicBtn.classList.add("hidden");
+    }
+
+    // Bienvenida: arranca la música al empezar el recorrido
     document.getElementById("open-gift-btn").addEventListener("click", (e) => {
       burstAt(e.clientX, e.clientY, 14);
       document.getElementById("welcome-screen").classList.add("is-dismissed");
       updateProgressUI();
+      playMusic();
     });
-
-    // Música opcional
-    const musicBtn = document.getElementById("music-toggle-btn");
-    if (cfg.music.src) {
-      const audio = new Audio(cfg.music.src);
-      audio.loop = true;
-      audio.volume = cfg.music.volume;
-      musicBtn.addEventListener("click", () => {
-        if (audio.paused) {
-          audio.play().catch(() => {});
-          musicBtn.textContent = "❚❚ Música";
-          musicBtn.setAttribute("aria-pressed", "true");
-        } else {
-          audio.pause();
-          musicBtn.textContent = "♪ Música";
-          musicBtn.setAttribute("aria-pressed", "false");
-        }
-      });
-    } else {
-      musicBtn.classList.add("hidden");
-    }
 
     // Reloj desde el 16 de agosto de 2024
     const startDate = window.SnoopyTimer.parseLocalDate(cfg.startDate);
