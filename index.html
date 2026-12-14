@@ -37,7 +37,7 @@
       <span id="brand-name">Snoopy Love</span>
     </button>
     <div class="progress-wrap" aria-label="Progreso del recorrido">
-      <span id="step-indicator" class="step-pill">Paso 1 de 7</span>
+      <span id="step-indicator" class="step-pill">Paso 1 de 8</span>
       <div class="progress-track">
         <div id="progress-fill" class="progress-fill"></div>
       </div>
@@ -54,6 +54,7 @@
     <button type="button" data-step="4" class="dot-btn" disabled>🔒 5. Juego</button>
     <button type="button" data-step="5" class="dot-btn" disabled>🔒 6. TikToks</button>
     <button type="button" data-step="6" class="dot-btn" disabled>🔒 7. Sorpresa</button>
+    <button type="button" data-step="7" class="dot-btn" disabled>🔒 8. 16 Dic</button>
   </nav>
 
   <main class="app-main">
@@ -220,8 +221,32 @@
           </div>
         </div>
       </div>
-      <div class="step-action step-action-left">
+      <div class="step-action step-action-split">
         <button type="button" class="btn-secondary prev-btn" data-prev="5">← Anterior</button>
+        <button type="button" id="unlock-dec16-btn" class="btn-primary unlock-btn" data-unlock="7">Ir al detalle del 16 Dic →</button>
+      </div>
+    </section>
+
+    <!-- PASO 8: Especial del 16 de diciembre -->
+    <section id="step-7" class="page-section center-box">
+      <div class="card dec16-card">
+        <span id="dec16-badge" class="pill-tag">16 de diciembre</span>
+        <h2 id="dec16-title" class="section-title">Feliz mes, Amor</h2>
+        <p id="dec16-subtitle" class="lead-text"></p>
+
+        <div id="dec16-locked-box" class="dec16-locked-box">
+          <div id="dec16-countdown" class="dec16-countdown">00d 00h 00m 00s</div>
+          <p id="dec16-locked-msg" class="lead-text"></p>
+        </div>
+
+        <div id="dec16-unlocked-box" class="dec16-unlocked-box hidden pop-in">
+          <p id="dec16-unlocked-msg" class="soft-quote"></p>
+          <p id="dec16-note" class="lead-text letter-body-text"></p>
+          <button type="button" id="dec16-hearts-btn" class="btn-primary">Celebrar nuestro mes ♥</button>
+        </div>
+      </div>
+      <div class="step-action step-action-left">
+        <button type="button" class="btn-secondary prev-btn" data-prev="6">← Anterior</button>
       </div>
     </section>
   </main>

@@ -4,6 +4,17 @@ window.SNOOPY_CONFIG = {
   partnerDirect: "nene",
   startDate: "2024-08-16",
 
+  dec16Special: {
+    unlockAt: "2026-12-16T00:00:00",
+    badge: "16 de diciembre",
+    title: "Feliz mes, Amor",
+    subtitle: "Un mensaje guardado especialmente para celebrar nuestro mes.",
+    lockedMessage: "Este detalle estará disponible el 16 de diciembre. Mi amor por ti no tiene contador.",
+    unlockedMessage: "Feliz mes, mi Amor ♥ Gracias por un mes más caminando juntos.",
+    note: "Contigo aprendí que los días más simples también pueden sentirse especiales. Gracias por tu paciencia, tu cariño y por elegirme cada día. Te amo mucho, nene.",
+    actionLabel: "Celebrar nuestro mes ♥"
+  },
+
   music: {
     src: "assets/music/song.mp3",
     volume: 0.45
@@ -13,7 +24,7 @@ window.SNOOPY_CONFIG = {
   artwork: {
     welcome: { src: "assets/snoopy/welcome.jpg", alt: "Snoopy y Woodstock", variant: "snoopy" },
     home: { src: "assets/snoopy/home.jpg", alt: "Snoopy", variant: "snoopy" },
-    surprise: { src: "assets/woodstock/surprise.jpg", alt: "Woodstock", variant: "woodstock" }
+    surprise: { src: "assets/woodstock/woodstock1.jpg", alt: "Woodstock", variant: "woodstock" }
   },
 
   // 2) Imagen de un cielo real (ej: "assets/sky/cielo.jpg")

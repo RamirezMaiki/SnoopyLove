@@ -374,6 +374,28 @@ html, body {
   font-size: 0.92rem;
 }
 
+.dec16-locked-box {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--bg-cream);
+  border: 1.5px dashed var(--brown);
+}
+.dec16-countdown {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+.dec16-unlocked-box {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #FFF5F6;
+  border: 1.5px solid var(--pink);
+}
+
 
 /* Juego de Snoopy */
 .game-head {

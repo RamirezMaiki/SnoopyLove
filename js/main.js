@@ -7,7 +7,8 @@
     "4. Cielo",
     "5. Juego",
     "6. TikToks",
-    "7. Sorpresa"
+    "7. Sorpresa",
+    "8. 16 Dic"
   ];
 
   function burstAt(x, y, count = 10) {
@@ -282,7 +283,61 @@
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);
       document.getElementById("countdown-inline").textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+      syncDec16State(now);
     }
+
+    // Paso 8: detalle especial bloqueado hasta el 16 de diciembre
+    const dec16Cfg = cfg.dec16Special || {};
+    const dec16Target = dec16Cfg.unlockAt
+      ? new Date(dec16Cfg.unlockAt)
+      : new Date("2026-12-16T00:00:00");
+    const dec16Badge = document.getElementById("dec16-badge");
+    const dec16Title = document.getElementById("dec16-title");
+    const dec16Subtitle = document.getElementById("dec16-subtitle");
+    const dec16LockedBox = document.getElementById("dec16-locked-box");
+    const dec16UnlockedBox = document.getElementById("dec16-unlocked-box");
+    const dec16Countdown = document.getElementById("dec16-countdown");
+    const dec16LockedMsg = document.getElementById("dec16-locked-msg");
+    const dec16UnlockedMsg = document.getElementById("dec16-unlocked-msg");
+    const dec16Note = document.getElementById("dec16-note");
+    const dec16HeartsBtn = document.getElementById("dec16-hearts-btn");
+    if (dec16Badge && dec16Cfg.badge) dec16Badge.textContent = dec16Cfg.badge;
+    if (dec16Title && dec16Cfg.title) dec16Title.textContent = dec16Cfg.title;
+    if (dec16Subtitle) dec16Subtitle.textContent = dec16Cfg.subtitle || "";
+    if (dec16LockedMsg) dec16LockedMsg.textContent = dec16Cfg.lockedMessage || "";
+    if (dec16UnlockedMsg) dec16UnlockedMsg.textContent = dec16Cfg.unlockedMessage || "";
+    if (dec16Note) dec16Note.textContent = dec16Cfg.note || "";
+    if (dec16HeartsBtn && dec16Cfg.actionLabel) dec16HeartsBtn.textContent = dec16Cfg.actionLabel;
+
+    function syncDec16State(now) {
+      if (!dec16LockedBox || !dec16UnlockedBox) return;
+      const diff = dec16Target.getTime() - now.getTime();
+      const isUnlocked = diff <= 0;
+
+      if (isUnlocked) {
+        dec16LockedBox.classList.add("hidden");
+        dec16UnlockedBox.classList.remove("hidden");
+      } else {
+        const rem = Math.max(0, diff);
+        const dd = Math.floor(rem / 86400000);
+        const hh = Math.floor((rem % 86400000) / 3600000);
+        const mm = Math.floor((rem % 3600000) / 60000);
+        const ss = Math.floor((rem % 60000) / 1000);
+        if (dec16Countdown) {
+          dec16Countdown.textContent = `${dd}d ${pad(hh)}h ${pad(mm)}m ${pad(ss)}s`;
+        }
+        dec16LockedBox.classList.remove("hidden");
+        dec16UnlockedBox.classList.add("hidden");
+      }
+    }
+
+    if (dec16HeartsBtn) {
+      dec16HeartsBtn.addEventListener("click", (e) => {
+        burstAt(e.clientX, e.clientY, 16);
+        spawnHearts(24);
+      });
+    }
+
     tick();
     setInterval(tick, 1000);
 
@@ -456,5 +511,6 @@
         meterLabel.textContent = `¡Explotó de amor! Puedes volver a llenarla (0 / ${targetClicks})`;
       }
     });
+
   });
 })();
